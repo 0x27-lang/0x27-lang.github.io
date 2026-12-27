@@ -48,8 +48,8 @@ button:hover{background:var(--fill);color:var(--onfill)}button:focus-visible,a:f
 .link:hover{background:none;color:var(--ink)}
 .white{background:var(--panel)}.white pre{background:var(--bg)}
 .two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
-.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--ink);border:2px solid var(--ink)}
-.three>div{background:var(--bg);padding:22px}.three p{margin:10px 0 0;font-size:16px}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--ink);border:2px solid var(--ink)}
+.four>div{background:var(--bg);padding:22px}.four p{margin:10px 0 0;font-size:16px}
 mark{background:var(--fill);color:var(--onfill);padding:1px 4px}
 .mark{background:var(--fill);color:var(--onfill)}
 .mark .in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,6vw,96px);align-items:center}
@@ -57,7 +57,8 @@ mark{background:var(--fill);color:var(--onfill);padding:1px 4px}
 dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);border-top:2px solid var(--ink)}
 dt,dd{margin:0;padding:14px 12px 14px 0;border-bottom:1px solid var(--line)}dt{font-weight:600}
 footer{border-top:2px solid var(--ink);font-size:15px;color:var(--dim)}footer p{margin:0}
-@media(max-width:860px){.hero,.two{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.hero,.two{grid-template-columns:minmax(0,1fr)}.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.four{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:460px){.panel{grid-template-columns:92px minmax(0,1fr)}.btns{grid-template-columns:1fr}.tick{padding-left:20px}.tick::before{width:14px}pre{font-size:13px;padding:14px}}
 @media(prefers-reduced-motion:reduce){.liq{transition:none}}
 </style>
@@ -107,11 +108,12 @@ footer{border-top:2px solid var(--ink);font-size:15px;color:var(--dim)}footer p{
 </div></section>
 
 <section class="band"><div class="in">
-  <h2>Three answers, never mixed up</h2>
-  <div class="three">
+  <h2>Four answers, never mixed up</h2>
+  <div class="four">
     <div><h3>Committed</h3><p>The guard held, the result was verified, and the new state is in place.</p></div>
     <div><h3>Refused</h3><p>The contract was read and the answer is no. A full vessel is not a failure. The system stays ready.</p></div>
-    <div><h3 class="err">Error</h3><p>The contract was broken or could not be decided. Nothing else runs until an explicit recovery.</p></div>
+    <div><h3>Indeterminate</h3><p>The contract could not be decided, because something is unknown. Nothing ran. The system stays ready.</p></div>
+    <div><h3 class="err">Faulted</h3><p>The contract was broken. Nothing else runs until an explicit recovery.</p></div>
   </div>
 </div></section>
 
@@ -146,7 +148,7 @@ footer{border-top:2px solid var(--ink);font-size:15px;color:var(--dim)}footer p{
 <section class="band" id="status"><div class="in">
   <h2>Where it stands</h2>
   <dl>
-    <dt>Specification</dt><dd>Version 0.7. Grammar, semantics and failure rules are written.</dd>
+    <dt>Specification</dt><dd>Version 0.8. Grammar, semantics and failure rules are written.</dd>
     <dt>Parser</dt><dd>Working, in C. It is tested against a second parser generated from the specification itself.</dd>
     <dt>Checker</dt><dd>Next. Names, units and limits are specified but not verified yet.</dd>
     <dt>Execution</dt><dd>Not yet. The vessel on this page is a simulation of the written rules.</dd>
@@ -168,7 +170,7 @@ function show(tag,why,bad){
   $('tag').textContent=tag;$('tag').classList.toggle('err',!!bad);$('why').textContent=why}
 function fill(dt){
   if(error)return show('Rejected','The system is in Error. Only a recovery action may run.',true);
-  if(dt<1||dt>60){error=true;return show('Error',`${dt} is outside TickRange, 1 to 60. The contract was broken by the caller.`,true)}
+  if(dt<1||dt>60){error=true;return show('Faulted',`${dt} is outside TickRange, 1 to 60. The contract was broken by the caller.`,true)}
   const next=level+FLOW*dt;
   if(next>MAX)return show('Refused',`${level} + ${FLOW} × ${dt} = ${next}, more than ${MAX}. The level did not change.`);
   const was=level;level=next;show('Committed',`${was} + ${FLOW} × ${dt} = ${next}, within ${MAX}.`)}
